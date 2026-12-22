@@ -1,23 +1,85 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#08050d">
-  <title>I Love You Globe ❤️</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#08050d;color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
-    main{text-align:center;width:min(100%,430px)}h1{font-size:clamp(25px,6vw,38px);margin:0 0 10px;color:#ff79b4}p{color:#c9b9c8;margin:0 0 20px}
-    video{width:100%;max-height:78vh;object-fit:contain;border-radius:18px;box-shadow:0 0 40px #ff4d9633;background:#050409}
-    footer{margin-top:14px;color:#9b8999;font-size:13px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08050d">
+<title>I Love You Globe ❤️</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#211020 0%,#0d0813 48%,#050409 100%);color:#fff;font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px 18px;text-align:center}
+h1{font-size:clamp(28px,5vw,48px);letter-spacing:.02em;margin:0;color:#ff8abd;text-shadow:0 0 28px #ff4d9666}
+.sub{margin:8px 0 0;color:#d7bdcf;font-size:clamp(12px,2vw,15px);letter-spacing:.06em}
+.stage{position:relative;width:min(88vw,680px);height:min(68vh,650px);min-height:340px;display:grid;place-items:center}
+canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;bottom:8px;left:0;right:0;color:#9f879c;font-size:12px;pointer-events:none}
+.footer{font-size:12px;color:#806b7d;margin-top:5px}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6eaa;box-shadow:0 0 10px #ff6eaa;margin-right:7px}
+@media(max-height:650px){.stage{height:62vh;min-height:280px}main{padding-top:14px}}
+</style>
 </head>
-<body><main>
-  <h1>I Love You Globe ❤️</h1>
-  <p>Every country says it differently. Every heart means the same.</p>
-  <video controls autoplay muted playsinline loop>
-    <source src="/video" type="video/mp4">
-    Your browser does not support video playback.
-  </video>
-  <footer>Made with love and Python 🌍</footer>
-</main></body></html>
+<body>
+<main>
+  <h1>I Love You Globe <span aria-hidden="true">❤️</span></h1>
+  <p class="sub">Every country says it differently. Every heart means the same.</p>
+  <div class="stage"><canvas id="globe" aria-label="A rotating pink globe covered with love phrases in different languages"></canvas><div class="hint"><span class="pulse"></span>Drag to rotate · Watch the words travel around the world</div></div>
+  <div class="footer">A little love, from every corner of the world 🌍</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d');
+let w=0,h=0,angle=0,drag=false,lastX=0,velocity=0;
+const phrases=[
+ {lat:23.8,lon:90.2,text:'আমি তোমাকে ভালোবাসি',small:'BANGLADESH'},
+ {lat:22.5,lon:79,text:'मुझे तुमसे प्यार है',small:'INDIA'},
+ {lat:39,lon:-98,text:'I love you',small:'USA'},
+ {lat:46.6,lon:2.5,text:"Je t'aime",small:'FRANCE'},
+ {lat:51,lon:10.3,text:'Ich liebe dich',small:'GERMANY'},
+ {lat:-10,lon:-52,text:'Eu te amo',small:'BRAZIL'},
+ {lat:36.2,lon:138,text:'愛してる',small:'JAPAN'},
+ {lat:36.5,lon:127.9,text:'사랑해',small:'KOREA'},
+ {lat:9.5,lon:8.1,text:'Ina son ka',small:'NIGERIA'},
+ {lat:30,lon:70,text:'میں تم سے محبت کرتا ہوں',small:'PAKISTAN'},
+ {lat:40,lon:-3.7,text:'Te quiero',small:'SPAIN'},
+ {lat:53.5,lon:-2.2,text:'I love you',small:'UK'}
+];
+const dots=[];
+let seed=91;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<1800;i++){const y=1-2*(i+.5)/1800,rad=Math.sqrt(1-y*y),a=i*2.3999632297;dots.push({x:Math.cos(a)*rad,y,z:Math.sin(a)*rad,land:false})}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function project(lat,lon,rot,R,cx,cy){const p=lat*Math.PI/180,l=lon*Math.PI/180+rot;const x=Math.cos(p)*Math.sin(l),y=Math.sin(p),z=Math.cos(p)*Math.cos(l);return{x:cx+x*R,y:cy-y*R,z}}
+function landish(lat,lon){
+ const ell=(a,b,ra,rb)=>{let dx=(lon-a)/ra,dy=(lat-b)/rb;return dx*dx+dy*dy<1};
+ return ell(-105,48,48,24)||ell(-75,12,24,34)||ell(20,48,62,28)||ell(65,8,35,18)||ell(105,8,28,20)||ell(135,-25,20,13)||ell(20,-20,20,30)||ell(-42,-12,12,18);
+}
+function draw(t){
+ ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2-4,R=Math.min(w,h)*.405;
+ const glow=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R*1.3);glow.addColorStop(0,'#ff4d9610');glow.addColorStop(.65,'#ff4d9620');glow.addColorStop(1,'#ff4d9600');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,R*1.3,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+ const bg=ctx.createRadialGradient(cx-R*.3,cy-R*.35,R*.08,cx,cy,R);bg.addColorStop(0,'#38142f');bg.addColorStop(.7,'#180d22');bg.addColorStop(1,'#090712');ctx.fillStyle=bg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+ // fine latitude and longitude lines
+ ctx.strokeStyle='#ff8abd22';ctx.lineWidth=.7;
+ for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();for(let lon=-180;lon<=180;lon+=3){const p=project(lat,lon,angle,R,cx,cy);if(lon===-180)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.stroke()}
+ for(let lon=-150;lon<180;lon+=30){ctx.beginPath();for(let lat=-90;lat<=90;lat+=3){const p=project(lat,lon,angle,R,cx,cy);if(lat===-90)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.stroke()}
+ // luminous land-like dot clusters
+ for(let i=0;i<dots.length;i++){const d=dots[i],lat=Math.asin(d.y)*180/Math.PI,lon=Math.atan2(d.x,d.z)*180/Math.PI;const p=project(lat,lon,angle,R,cx,cy);if(p.z<0)continue;const land=landish(lat,((lon+180)%360)-180);if(!land&&i%3!==0)continue;const alpha=.2+p.z*.65;ctx.fillStyle=land?'rgba(255,116,177,'+alpha+')':'rgba(255,145,193,'+(alpha*.32)+')';const rr=land?1.15:0.65;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.fill()}
+ // phrases on the visible hemisphere
+ phrases.forEach((q,i)=>{const p=project(q.lat,q.lon,angle,R,cx,cy);if(p.z<.18)return;ctx.save();ctx.globalAlpha=Math.min(1,(p.z-.1)*1.7);ctx.textAlign='center';ctx.shadowColor='#ff4f9e';ctx.shadowBlur=12;ctx.fillStyle='#ffe1ef';ctx.font='600 '+Math.max(10,R*.035)+'px Arial,sans-serif';ctx.fillText(q.text,p.x,p.y);ctx.shadowBlur=0;ctx.fillStyle='#ff80b6';ctx.font='700 7px Arial,sans-serif';ctx.fillText(q.small,p.x,p.y+12);ctx.restore()});
+ ctx.restore();
+ // globe rim
+ ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='#ff75b544';ctx.lineWidth=1.5;ctx.shadowColor='#ff4d96';ctx.shadowBlur=20;ctx.stroke();ctx.shadowBlur=0;
+ // small orbiting stars
+ for(let i=0;i<70;i++){const a=i*2.4,rr=R*(1.16+(i%7)*.055),x=cx+Math.cos(a+t*.00012)*rr,y=cy+Math.sin(a*1.3+t*.0001)*rr*.7;ctx.fillStyle='rgba(255,190,220,'+(.15+(i%4)*.12)+')';ctx.fillRect(x,y,1.4,1.4)}
+ if(!drag)angle+=velocity||.0022;velocity*=.992;
+ requestAnimationFrame(draw)
+}
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;lastX=e.clientX;angle+=dx*.008;velocity=dx*.004});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
