@@ -14,7 +14,7 @@ h1{font-size:clamp(28px,5vw,48px);letter-spacing:.02em;margin:0;color:#ff8abd;te
 .stage{position:relative;width:min(88vw,680px);height:min(68vh,650px);min-height:340px;display:grid;place-items:center}
 canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 canvas:active{cursor:grabbing}
-.hint{position:absolute;bottom:8px;left:0;right:0;color:#9f879c;font-size:12px;pointer-events:none}
+.hint{position:absolute;bottom:8px;left:0;right:0;color:#9f879c;font-size:12px;pointer-events:none}\n.zoom{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3}\n.zoom button{width:42px;height:42px;border:1px solid #ff8abd88;border-radius:50%;background:#211020ee;color:#ffe1ef;font-size:24px;cursor:pointer}
 .footer{font-size:12px;color:#806b7d;margin-top:5px}
 .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6eaa;box-shadow:0 0 10px #ff6eaa;margin-right:7px}
 @media(max-height:650px){.stage{height:62vh;min-height:280px}main{padding-top:14px}}
@@ -24,13 +24,13 @@ canvas:active{cursor:grabbing}
 <main>
   <h1>I Love You Globe <span aria-hidden="true">❤️</span></h1>
   <p class="sub">Every country says it differently. Every heart means the same.</p>
-  <div class="stage"><canvas id="globe" aria-label="A rotating pink globe covered with love phrases in different languages"></canvas><div class="hint"><span class="pulse"></span>Drag to rotate · Watch the words travel around the world</div></div>
+  <div class="stage"><canvas id="globe" aria-label="A rotating pink globe covered with love phrases in different languages"></canvas><div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset" aria-label="Reset zoom">↺</button></div><div class="hint"><span class="pulse"></span>Drag to rotate · Watch the words travel around the world</div></div>
   <div class="footer">A little love, from every corner of the world 🌍</div>
 </main>
 <script>
 (()=>{
 const canvas=document.getElementById('globe'),ctx=canvas.getContext('2d');
-let w=0,h=0,angle=0,drag=false,lastX=0,velocity=0;
+let w=0,h=0,angle=0,drag=false,lastX=0,velocity=0,zoom=1;
 const phrases=[
  {lat:23.8,lon:90.2,text:'আমি তোমাকে ভালোবাসি',small:'BANGLADESH'},
  {lat:22.5,lon:79,text:'मुझे तुमसे प्यार है',small:'INDIA'},
@@ -56,7 +56,7 @@ function landish(lat,lon){
  return ell(-105,48,48,24)||ell(-75,12,24,34)||ell(20,48,62,28)||ell(65,8,35,18)||ell(105,8,28,20)||ell(135,-25,20,13)||ell(20,-20,20,30)||ell(-42,-12,12,18);
 }
 function draw(t){
- ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2-4,R=Math.min(w,h)*.405;
+ ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2-4,R=Math.min(w,h)*.405*zoom;
  const glow=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R*1.3);glow.addColorStop(0,'#ff4d9610');glow.addColorStop(.65,'#ff4d9620');glow.addColorStop(1,'#ff4d9600');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,R*1.3,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
  const bg=ctx.createRadialGradient(cx-R*.3,cy-R*.35,R*.08,cx,cy,R);bg.addColorStop(0,'#38142f');bg.addColorStop(.7,'#180d22');bg.addColorStop(1,'#090712');ctx.fillStyle=bg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
@@ -67,7 +67,7 @@ function draw(t){
  // luminous land-like dot clusters
  for(let i=0;i<dots.length;i++){const d=dots[i],lat=Math.asin(d.y)*180/Math.PI,lon=Math.atan2(d.x,d.z)*180/Math.PI;const p=project(lat,lon,angle,R,cx,cy);if(p.z<0)continue;const land=landish(lat,((lon+180)%360)-180);if(!land&&i%3!==0)continue;const alpha=.2+p.z*.65;ctx.fillStyle=land?'rgba(255,116,177,'+alpha+')':'rgba(255,145,193,'+(alpha*.32)+')';const rr=land?1.15:0.65;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.fill()}
  // phrases on the visible hemisphere
- phrases.forEach((q,i)=>{const p=project(q.lat,q.lon,angle,R,cx,cy);if(p.z<.18)return;ctx.save();ctx.globalAlpha=Math.min(1,(p.z-.1)*1.7);ctx.textAlign='center';ctx.shadowColor='#ff4f9e';ctx.shadowBlur=12;ctx.fillStyle='#ffe1ef';ctx.font='600 '+Math.max(10,R*.035)+'px Arial,sans-serif';ctx.fillText(q.text,p.x,p.y);ctx.shadowBlur=0;ctx.fillStyle='#ff80b6';ctx.font='700 7px Arial,sans-serif';ctx.fillText(q.small,p.x,p.y+12);ctx.restore()});
+ phrases.forEach((q,i)=>{const p=project(q.lat,q.lon,angle,R,cx,cy);if(p.z<.18)return;ctx.save();ctx.globalAlpha=Math.min(1,(p.z-.1)*1.7);ctx.textAlign='center';ctx.shadowColor='#ff4f9e';ctx.shadowBlur=12;ctx.fillStyle='#ffe1ef';ctx.font='700 '+Math.max(14,R*.075)+'px Arial,sans-serif';ctx.fillText(q.text,p.x,p.y);ctx.shadowBlur=0;ctx.fillStyle='#ff80b6';ctx.font='700 '+Math.max(10,R*.04)+'px Arial,sans-serif';ctx.fillText(q.small,p.x,p.y+12);ctx.restore()});
  ctx.restore();
  // globe rim
  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='#ff75b544';ctx.lineWidth=1.5;ctx.shadowColor='#ff4d96';ctx.shadowBlur=20;ctx.stroke();ctx.shadowBlur=0;
@@ -76,9 +76,9 @@ function draw(t){
  if(!drag)angle+=velocity||.0022;velocity*=.992;
  requestAnimationFrame(draw)
 }
-canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zoom'))return;drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;lastX=e.clientX;angle+=dx*.008;velocity=dx*.004});
-canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);\ndocument.getElementById('zoomIn').addEventListener('click',()=>zoom=Math.min(1.65,zoom+.15));\ndocument.getElementById('zoomOut').addEventListener('click',()=>zoom=Math.max(.75,zoom-.15));\ndocument.getElementById('zoomReset').addEventListener('click',()=>zoom=1);\ncanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.65,zoom+(e.deltaY<0?.08:-.08)))},{passive:false});
 requestAnimationFrame(draw);
 })();
 </script>
