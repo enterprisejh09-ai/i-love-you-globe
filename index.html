@@ -14,7 +14,9 @@ h1{font-size:clamp(28px,5vw,48px);letter-spacing:.02em;margin:0;color:#ff8abd;te
 .stage{position:relative;width:min(88vw,680px);height:min(68vh,650px);min-height:340px;display:grid;place-items:center}
 canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 canvas:active{cursor:grabbing}
-.hint{position:absolute;bottom:8px;left:0;right:0;color:#9f879c;font-size:12px;pointer-events:none}\n.zoom{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3}\n.zoom button{width:42px;height:42px;border:1px solid #ff8abd88;border-radius:50%;background:#211020ee;color:#ffe1ef;font-size:24px;cursor:pointer}
+.hint{position:absolute;bottom:8px;left:0;right:0;color:#9f879c;font-size:12px;pointer-events:none}
+.zoom{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3}
+.zoom button{width:42px;height:42px;border:1px solid #ff8abd88;border-radius:50%;background:#211020ee;color:#ffe1ef;font-size:24px;cursor:pointer}
 .footer{font-size:12px;color:#806b7d;margin-top:5px}
 .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6eaa;box-shadow:0 0 10px #ff6eaa;margin-right:7px}
 @media(max-height:650px){.stage{height:62vh;min-height:280px}main{padding-top:14px}}
@@ -78,7 +80,11 @@ function draw(t){
 }
 canvas.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zoom'))return;drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;lastX=e.clientX;angle+=dx*.008;velocity=dx*.004});
-canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);\ndocument.getElementById('zoomIn').addEventListener('click',()=>zoom=Math.min(1.65,zoom+.15));\ndocument.getElementById('zoomOut').addEventListener('click',()=>zoom=Math.max(.75,zoom-.15));\ndocument.getElementById('zoomReset').addEventListener('click',()=>zoom=1);\ncanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.65,zoom+(e.deltaY<0?.08:-.08)))},{passive:false});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+document.getElementById('zoomIn').addEventListener('click',()=>zoom=Math.min(1.65,zoom+.15));
+document.getElementById('zoomOut').addEventListener('click',()=>zoom=Math.max(.75,zoom-.15));
+document.getElementById('zoomReset').addEventListener('click',()=>zoom=1);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.65,zoom+(e.deltaY<0?.08:-.08)))},{passive:false});
 requestAnimationFrame(draw);
 })();
 </script>
