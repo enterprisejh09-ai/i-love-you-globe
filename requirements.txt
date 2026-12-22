@@ -4,3 +4,5 @@ shapely>=2.0
 
 # Optional: bundled ffmpeg, used only if ffmpeg is not on your PATH
 # imageio-ffmpeg>=0.4.9
+flask>=3.0
+gunicorn>=22.0
